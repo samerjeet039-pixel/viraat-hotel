@@ -82,18 +82,45 @@ export function getCategoryLabel(category: string): string {
   );
 }
 
-function normalizeWhatsappNumber(phone?: string): string {
-  const digits = (phone || BRAND.primaryWhatsapp).replace(/[^0-9]/g, "");
-  return digits || BRAND.primaryWhatsapp;
+/**
+ * Removes spaces, brackets, hyphens, dots, and plus signs while keeping the country code.
+ */
+export function sanitizeWhatsAppPhone(phone: string): string {
+  return phone.replace(/[\s()[\]\-+.]/g, "").replace(/[^0-9]/g, "");
 }
 
 /**
- * Direct WhatsApp Click-to-Chat URL builder (no WhatsApp API, no tokens, no backend).
+ * Single reusable frontend utility for official WhatsApp Click-to-Chat URLs.
+ * - Strips spaces, brackets, hyphens, and the `+` sign while preserving country code.
+ * - Validates that both phone number and message are non-empty.
+ * - URL-encodes the complete message.
+ * - Uses zero external APIs, access tokens, keys, or backend requests.
  * Format: https://wa.me/EXISTING_HOTEL_WHATSAPP_NUMBER?text=URL_ENCODED_MESSAGE
  */
+export function createWhatsAppLink(phone: string, message: string): string {
+  const sanitizedPhone = sanitizeWhatsAppPhone(phone || "");
+  const cleanedMessage = (message || "").trim();
+
+  if (!sanitizedPhone || sanitizedPhone.length < 8) {
+    throw new Error("A valid WhatsApp phone number with country code is required.");
+  }
+  if (!cleanedMessage) {
+    throw new Error("A non-empty WhatsApp message is required.");
+  }
+
+  return `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(cleanedMessage)}`;
+}
+
+/**
+ * Builds a validated direct WhatsApp Click-to-Chat URL defaulting to the hotel's
+ * existing configured WhatsApp number (`919935209000`) when no override is passed.
+ */
 export function buildRawWhatsappUrl(message: string, phone?: string): string {
-  const target = normalizeWhatsappNumber(phone);
-  return `https://wa.me/${target}?text=${encodeURIComponent(message)}`;
+  const target = sanitizeWhatsAppPhone(phone || "") || BRAND.primaryWhatsapp;
+  const cleanedMessage =
+    (message || "").trim() ||
+    `Hello ${BRAND.name}! I would like to make an enquiry.`;
+  return createWhatsAppLink(target, cleanedMessage);
 }
 
 export function buildWhatsappUrl(params: {
@@ -321,21 +348,38 @@ export function buildOrderWhatsappUrl(params: {
   totalAmount?: number | null;
   specialInstructions?: string;
 }): string {
-  const itemLines = params.items.map(
-    (item) => `- ${item.name} x ${item.quantity}`
+  const validItems = params.items.filter(
+    (item) => item.name.trim().length > 0 && item.quantity > 0
   );
+  const itemLines = validItems.map((item) => {
+    const subtotal =
+      typeof item.price === "number" && !Number.isNaN(item.price)
+        ? ` (${formatINR(item.price * item.quantity)})`
+        : "";
+    return `- ${item.name.trim()} x ${item.quantity}${subtotal}`;
+  });
+  const computedTotal =
+    params.totalAmount !== undefined
+      ? params.totalAmount
+      : validItems.length > 0 &&
+        validItems.every((i) => typeof i.price === "number")
+      ? validItems.reduce((sum, i) => sum + (i.price || 0) * i.quantity, 0)
+      : undefined;
+
   const lines = [
     `Hello ${BRAND.name}!`,
     "I would like to place an order.",
     "",
-    `Customer Name: ${params.customerName}`,
-    "Order Details:",
-    ...itemLines,
-    params.totalAmount !== undefined
-      ? `Total Amount: ${formatINR(params.totalAmount, "Confirmed on WhatsApp")}`
+    params.customerName.trim()
+      ? `Customer Name: ${params.customerName.trim()}`
       : null,
-    params.specialInstructions
-      ? `Special Instructions: ${params.specialInstructions}`
+    itemLines.length > 0 ? "Order Details:" : null,
+    ...itemLines,
+    computedTotal !== undefined
+      ? `Total Amount: ${formatINR(computedTotal, "Confirmed on WhatsApp")}`
+      : null,
+    params.specialInstructions?.trim()
+      ? `Special Instructions: ${params.specialInstructions.trim()}`
       : null,
     "",
     "Please confirm my order.",
@@ -347,11 +391,13 @@ export function buildOrderWhatsappUrl(params: {
 
 /**
  * Opens a direct WhatsApp Click-to-Chat link safely from a user click/submit event.
+ * The customer reviews the prepared message in WhatsApp and manually presses Send.
  * Returns true if a new tab was opened; false if blocked by a browser popup blocker
- * (callers also display an explicit anchor button with the same URL).
+ * (callers also display an explicit target="_blank" rel="noopener noreferrer" anchor link).
  */
 export function openWhatsappChat(url: string): boolean {
   if (typeof window === "undefined") return false;
+  if (!url.startsWith("https://wa.me/")) return false;
   const popup = window.open(url, "_blank", "noopener,noreferrer");
   return Boolean(popup);
 }
@@ -414,6 +460,7 @@ export function getStatusBadgeClasses(status: string): string {
   switch (status.toLowerCase()) {
     case "confirmed":
       return "bg-emerald-950/10 text-emerald-800 border-emerald-700/30";
+    case "prepared for whatsapp":
     case "sent via whatsapp":
     case "pending":
       return "bg-amber-950/10 text-amber-800 border-amber-700/30";

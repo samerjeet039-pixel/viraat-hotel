@@ -11,19 +11,16 @@ import * as THREE from "three";
  */
 export function RoyalHeroCanvas() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [fallbackMode, setFallbackMode] = useState(false);
+  const [fallbackMode, setFallbackMode] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  );
 
   useEffect(() => {
+    if (fallbackMode) return;
     const container = containerRef.current;
     if (!container) return;
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setFallbackMode(true);
-      return;
-    }
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -33,8 +30,8 @@ export function RoyalHeroCanvas() {
         powerPreference: "high-performance",
       });
     } catch {
-      setFallbackMode(true);
-      return;
+      const id = requestAnimationFrame(() => setFallbackMode(true));
+      return () => cancelAnimationFrame(id);
     }
 
     const width = container.clientWidth || window.innerWidth;
@@ -212,7 +209,7 @@ export function RoyalHeroCanvas() {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [fallbackMode]);
 
   if (fallbackMode) {
     return (

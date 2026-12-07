@@ -56,6 +56,14 @@ export function SiteHeader({
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [bookMenuOpen, setBookMenuOpen] = useState(false);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setMobileOpen(false);
+    setOpenDropdown(null);
+    setBookMenuOpen(false);
+  }
 
   const isHeroTransparent = pathname === "/";
 
@@ -65,12 +73,6 @@ export function SiteHeader({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => {
-    setMobileOpen(false);
-    setOpenDropdown(null);
-    setBookMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (mobileOpen) {

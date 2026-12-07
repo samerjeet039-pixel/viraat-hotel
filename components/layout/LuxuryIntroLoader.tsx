@@ -18,9 +18,12 @@ export function LuxuryIntroLoader({
       const seen = sessionStorage.getItem("viraat_intro_seen");
       if (seen) return;
       sessionStorage.setItem("viraat_intro_seen", "1");
-      setVisible(true);
-      const timer = setTimeout(() => setVisible(false), 750);
-      return () => clearTimeout(timer);
+      const showFrame = requestAnimationFrame(() => setVisible(true));
+      const hideTimer = setTimeout(() => setVisible(false), 750);
+      return () => {
+        cancelAnimationFrame(showFrame);
+        clearTimeout(hideTimer);
+      };
     } catch {
       // sessionStorage unavailable
     }

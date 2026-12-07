@@ -165,7 +165,7 @@ export function EventEnquiryForm({
       referenceId,
       category: refCategory,
       categoryLabel: selectedCategoryLabel,
-      status: "Sent via WhatsApp",
+      status: "Prepared for WhatsApp",
       bookingDate,
       bookingTime: bookingTime.trim() || null,
       guestCount,
@@ -202,10 +202,10 @@ export function EventEnquiryForm({
           {receipt.popupOpened
             ? `Your ${receipt.categoryLabel} for ${formatDisplayDate(
                 receipt.bookingDate
-              )} has been opened in WhatsApp. Tap Send in WhatsApp to share it directly with our desk.`
+              )} is prepared and opened in WhatsApp. Please review the message and manually press Send inside WhatsApp to deliver it to our desk.`
             : `Your ${receipt.categoryLabel} for ${formatDisplayDate(
                 receipt.bookingDate
-              )} is ready! Tap the button below to open WhatsApp with your details pre-filled.`}
+              )} is prepared (not yet sent). Tap the button below to open WhatsApp, review your details, and press Send.`}
         </p>
 
         <div className="mx-auto mt-6 flex max-w-md flex-col sm:flex-row items-center justify-between gap-3 border border-[#C8A96A]/45 bg-[#FAF6F0] px-5 py-4 text-left">

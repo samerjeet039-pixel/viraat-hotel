@@ -160,7 +160,7 @@ export function PoolBookingFlow({
       referenceId,
       category: "pool",
       categoryLabel: "Swimming Pool Reservation",
-      status: "Sent via WhatsApp",
+      status: "Prepared for WhatsApp",
       bookingDate: date,
       bookingTime: slotTime ? `${activeSlot.label} (${slotTime})` : activeSlot.label,
       guestCount,
@@ -197,8 +197,8 @@ export function PoolBookingFlow({
         </h2>
         <p className="mt-3 text-sm text-[#5E5154]">
           {receipt.popupOpened
-            ? "Your swimming pool reservation details have opened in WhatsApp. Tap Send in WhatsApp to confirm session timing and tariff directly with our front desk."
-            : "Click the button below to open WhatsApp directly with your complete swimming pool reservation message pre-filled."}
+            ? "Your swimming pool message is prepared and opened in WhatsApp. Please review the pre-filled details and manually press Send in WhatsApp to submit your request to our front desk."
+            : "Your swimming pool message is prepared (not yet sent). Click the button below to open WhatsApp, review your details, and press Send."}
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 border border-[#C8A96A]/45 bg-[#FAF6F0] px-5 py-4 text-left">

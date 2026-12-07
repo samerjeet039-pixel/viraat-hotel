@@ -249,7 +249,7 @@ export function RoomBookingFlow({
       referenceId,
       category: "room",
       categoryLabel: "Room Reservation",
-      status: "Sent via WhatsApp",
+      status: "Prepared for WhatsApp",
       bookingDate: checkIn,
       checkOutDate: checkOut,
       bookingTime: arrivalTime.trim() || null,
@@ -264,7 +264,7 @@ export function RoomBookingFlow({
 
     setReceipt({
       referenceId,
-      status: "Sent via WhatsApp",
+      status: "Prepared for WhatsApp",
       bookingDate: checkIn,
       checkOutDate: checkOut,
       arrivalTime: arrivalTime.trim() || undefined,
@@ -345,8 +345,8 @@ export function RoomBookingFlow({
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#5E5154]">
               {receipt.popupOpened
-                ? "Your room booking message has been opened in WhatsApp. Tap Send inside WhatsApp to deliver your request directly to VIRAAT HOTEL & RESTAURANT."
-                : "Your room booking message is ready! Click the button below to open WhatsApp directly with all your booking details pre-filled."}
+                ? "Your room booking message is prepared and opened in WhatsApp. Please review the pre-filled details and manually press Send inside WhatsApp to submit your request to VIRAAT HOTEL & RESTAURANT."
+                : "Your room booking message is prepared (not yet sent). Click the button below to open WhatsApp, review your details, and press Send."}
             </p>
           </div>
 

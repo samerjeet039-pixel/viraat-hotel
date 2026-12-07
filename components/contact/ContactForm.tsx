@@ -76,12 +76,12 @@ export function ContactForm({
         </h3>
         <p className="mt-2 text-sm text-[#5E5154]">
           {sentState.popupOpened
-            ? "Your message has been opened in WhatsApp with reference "
-            : "Tap the button below to send your message directly to VIRAAT HOTEL & RESTAURANT on WhatsApp with reference "}
+            ? "Your message is prepared and opened in WhatsApp — please press Send inside WhatsApp to deliver it (reference "
+            : "Your message is prepared (not yet sent). Tap the button below to open WhatsApp and press Send (reference "}
           <span className="font-mono font-semibold text-[#2A0810]">
             {sentState.refId}
           </span>
-          .
+          ).
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
